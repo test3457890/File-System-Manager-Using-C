@@ -1,5 +1,7 @@
 # File System Manager Using C
 
+[Update history and changelog](CHANGELOG.md)
+
 ![Language](https://img.shields.io/badge/language-C11-blue)
 ![Project](https://img.shields.io/badge/project-data%20structures-informational)
 ![Build and tests](https://github.com/test3457890/File-System-Manager-Using-C/actions/workflows/c-build.yml/badge.svg)
