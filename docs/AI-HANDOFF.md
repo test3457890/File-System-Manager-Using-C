@@ -24,11 +24,11 @@
 
 - Branch: `quality/edge-case-tests-and-limitations-docs`
 - Baseline `main` SHA: `048f30d9aa69d8effc3f1be3301b73274967e651`
-- Feature commit SHA: pending commit.
+- Feature commit SHA: `ef2b92a7f47ce7247844dc466afc3a922a537f2b`
 
 ## Pull request link
 
-- Pending Draft PR creation after push.
+- https://github.com/test3457890/File-System-Manager-Using-C/pull/8 (Draft PR #8)
 
 ## Tests performed and actual results
 
