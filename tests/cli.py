@@ -3,17 +3,24 @@
 import os
 import subprocess
 import sys
+import tempfile
+
+
+BIN = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "./file_manager")
 
 
 def session(*commands):
-    result = subprocess.run(
-        [sys.argv[1] if len(sys.argv) > 1 else "./file_manager"],
-        input="\n".join(commands) + "\n",
-        text=True,
-        capture_output=True,
-        env=os.environ.copy(),
-        check=True,
-    )
+    with tempfile.TemporaryDirectory() as sandbox:
+        result = subprocess.run(
+            [BIN],
+            input="\n".join(commands) + "\n",
+            text=True,
+            capture_output=True,
+            cwd=sandbox,
+            env=os.environ.copy(),
+            check=True,
+        )
+        assert os.listdir(sandbox) == [], f"Unexpected host writes: {os.listdir(sandbox)}"
     assert not result.stderr, result.stderr
     replies = result.stdout.split("fs> ")
     assert replies[0] == "In-memory File Manager (type help for commands)\n"
@@ -69,4 +76,45 @@ check(
      "File created", "", "/", "file\ndocs/\n  note", ""],
 )
 
-print("PASS: CLI paths, moves, rejection cases, file traversal, name limits, and long-command recovery")
+# Root protection, root '..' clamping, and invalid rename targets.
+check(
+    ["rm /", "rename / root2", "mv / /missing", "cd /..", "pwd",
+     "mkdir a", "mkdir a/b", "mkdir a/b/c", "mv a a/b/c",
+     "rename a bad/name", "rename a bad\\name", "rename a .", "rename a ..",
+     "rename a a", "touch dup", "rename dup a", "mkdir dest", "touch dest/dup",
+     "mv dup dest", "ls /..", "exit"],
+    ["Error: not found, root, or nonempty directory",
+     "Error: invalid name, path, or duplicate",
+     "Error: invalid destination or cycle",
+     "", "/",
+     "Directory created", "Directory created", "Directory created",
+     "Error: invalid destination or cycle",
+     "Error: invalid name, path, or duplicate",
+     "Error: invalid name, path, or duplicate",
+     "Error: invalid name, path, or duplicate",
+     "Error: invalid name, path, or duplicate",
+     "Renamed", "File created",
+     "Error: invalid name, path, or duplicate",
+     "Directory created", "File created",
+     "Error: invalid destination or cycle",
+     "a/\n  b/\n    c/\ndup\ndest/\n  dup", ""],
+)
+
+# Removing empty cwd safely moves cwd to parent; whitespace and arg-count errors.
+check(
+    ["   ", "mkdir parent", "mkdir parent/child", "cd parent/child",
+     "rm .", "pwd", "mkdir extra1 extra2", "mkdir a b c",
+     "mkdir populated", "touch populated/item1", "touch populated/item2",
+     "mkdir populated/sub", "touch populated/sub/leaf", "rm populated",
+     "tree /", "quit"],
+    ["", "Directory created", "Directory created", "",
+     "Removed", "/parent",
+     "Unknown command or arguments; type help",
+     "Error: too many arguments",
+     "Directory created", "File created", "File created",
+     "Directory created", "File created",
+     "Error: not found, root, or nonempty directory",
+     "parent/\n  populated/\n    item1\n    item2\n    sub/\n      leaf", ""],
+)
+
+print("PASS: CLI paths, moves, rejection cases, file traversal, name limits, root protection, cwd removal, cycles, arg checks, zero host writes, and shutdown cleanup")

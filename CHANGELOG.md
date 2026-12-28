@@ -4,6 +4,11 @@ Educational in-memory C file manager; no release version inferred.
 
 This record summarizes verified repository development milestones, not necessarily published software releases. Dates follow GitHub commit records. Future entries should distinguish released versions from unreleased work and describe features, fixes, security and known limitations as applicable.
 
+## Unreleased (2026-12-26)
+
+- Expanded `tests/cli.py` with isolated temporary-directory execution (confirming zero host filesystem writes) and edge-case checks covering root protection, `..` clamping, invalid rename characters, duplicate sibling rejection, multi-level move cycles, removing empty `cwd` via `rm .`, argument errors, whitespace lines, `exit` alias, and populated-tree leak cleanup under AddressSanitizer/LeakSanitizer.
+- Added `docs/In-Memory-Limitations.md` and `docs/AI-HANDOFF.md`, keeping `src/file_manager.c` and `File System Manager Using C/CS315 Proj/` untouched.
+
 ## 2026-11-28
 
 - Pinned CI actions and restricted workflow permissions (PR #5).
